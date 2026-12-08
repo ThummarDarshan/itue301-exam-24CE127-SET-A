@@ -11,7 +11,7 @@ function delay(ms) {
 parcelEvents.on('parcel-booked', async (payload) => {
   const startTimestamp = new Date().toISOString();
   console.log(
-    `[Notification Start] ${startTimestamp} | Sending booking confirmation to ${payload.customerEmail} for ${payload.trackingId} (${payload.destinationCity})`
+    `[NOTIFY] start ${startTimestamp} | Sending booking confirmation to ${payload.customerEmail} for ${payload.trackingId} (${payload.destinationCity})`
   );
 
   try {
@@ -19,11 +19,11 @@ parcelEvents.on('parcel-booked', async (payload) => {
 
     const completionTimestamp = new Date().toISOString();
     console.log(
-      `[Notification Complete] ${completionTimestamp} | Confirmation sent to ${payload.customerEmail} for ${payload.trackingId}`
+      `[NOTIFY] done ${completionTimestamp} | Confirmation sent to ${payload.customerEmail} for ${payload.trackingId}`
     );
   } catch (error) {
     console.error(
-      `[Notification Error] Failed for ${payload?.trackingId}: ${error.message}`
+      `[NOTIFY] error for ${payload?.trackingId}: ${error.message}`
     );
   }
 });

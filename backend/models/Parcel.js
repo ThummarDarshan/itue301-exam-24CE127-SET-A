@@ -28,12 +28,13 @@ const parcelSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'Parcel weight is required'],
       min: [0.1, 'Weight must be at least 0.1 kg'],
+      max: [30, 'Weight cannot exceed 30 kg'],
     },
     serviceType: {
       type: String,
       enum: {
-        values: ['Standard', 'Express'],
-        message: 'Service type must be Standard or Express',
+        values: ['standard', 'express'],
+        message: 'Service type must be standard or express',
       },
       required: [true, 'Service type is required'],
     },

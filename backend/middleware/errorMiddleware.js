@@ -3,6 +3,7 @@
  */
 function notFound(req, res, _next) {
   res.status(404).json({
+    success: false,
     message: `Route not found: ${req.method} ${req.originalUrl}`,
   });
 }
@@ -15,24 +16,25 @@ function errorHandler(err, _req, res, _next) {
 
   // Mongoose invalid ObjectId
   if (err.name === 'CastError') {
-    return res.status(400).json({ message: 'Invalid ID format.' });
+    return res.status(400).json({ success: false, message: 'Invalid ID format.' });
   }
 
   // Mongoose duplicate key error
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue || {})[0] || 'field';
-    return res.status(409).json({ message: `Duplicate value for ${field}.` });
+    return res.status(409).json({ success: false, message: `Duplicate value for ${field}.` });
   }
 
   // Mongoose schema validation error
   if (err.name === 'ValidationError') {
-    const firstMessage = Object.values(err.errors)[0]?.message || 'Validation failed.';
-    return res.status(400).json({ message: firstMessage });
+    const messages = Object.values(err.errors).map((item) => item.message);
+    return res.status(400).json({ success: false, message: 'Validation failed.', errors: messages });
   }
 
   const statusCode = err.statusCode || 500;
   res.status(statusCode).json({
-    message: err.message || 'Internal server error',
+    success: false,
+    message: statusCode >= 500 ? 'Internal server error' : (err.message || 'Request failed.'),
   });
 }
 

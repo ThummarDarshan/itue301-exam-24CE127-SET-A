@@ -6,7 +6,7 @@
  */
 function calculateCharge(weightKg, serviceType) {
   const baseCharge = 50 + 20 * Number(weightKg);
-  const finalCharge = serviceType === 'Express' ? baseCharge * 1.5 : baseCharge;
+  const finalCharge = serviceType === 'express' ? baseCharge * 1.5 : baseCharge;
   return Math.round(finalCharge);
 }
 

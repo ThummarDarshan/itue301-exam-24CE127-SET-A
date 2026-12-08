@@ -17,7 +17,7 @@ function App() {
           <NavBar />
           <main className="app-container">
             <Routes>
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/" element={<LoginPage />} />
               <Route
                 path="/book"
                 element={
@@ -27,7 +27,7 @@ function App() {
                 }
               />
               <Route
-                path="/parcels"
+                path="/my-parcels"
                 element={
                   <ProtectedRoute>
                     <MyParcelsPage />
@@ -37,9 +37,9 @@ function App() {
               <Route
                 path="/agent"
                 element={
-                  <ProtectedRoute allowedRoles={['agent', 'admin']}>
+                  <ProtectedRoute allowedRoles={['agent']}>
                     <Suspense
-                      fallback={<div className="card page-loading">Loading Agent Panel...</div>}
+                      fallback={<div className="card page-loading">Loading agent tools...</div>}
                     >
                       <AgentPanel />
                     </Suspense>
@@ -58,7 +58,7 @@ function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route path="*" element={<Navigate to="/book" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>

@@ -16,12 +16,12 @@ function validateParcel(req, res, next) {
   }
 
   const parsedWeight = Number(weightKg);
-  if (Number.isNaN(parsedWeight) || parsedWeight < 0.1) {
-    errors.push('Weight must be a number of at least 0.1 kg.');
+  if (!Number.isFinite(parsedWeight) || parsedWeight < 0.1 || parsedWeight > 30) {
+    errors.push('Weight must be a number between 0.1 and 30 kg.');
   }
 
-  if (!['Standard', 'Express'].includes(serviceType)) {
-    errors.push('Service type must be either Standard or Express.');
+  if (!['standard', 'express'].includes(serviceType)) {
+    errors.push('Service type must be either standard or express.');
   }
 
   if (errors.length > 0) {

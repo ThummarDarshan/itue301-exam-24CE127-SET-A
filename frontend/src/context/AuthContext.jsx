@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -44,16 +44,18 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  function logout() {
+  const logout = useCallback(() => {
     localStorage.removeItem('swiftparcel_token');
     localStorage.removeItem('swiftparcel_user');
     setToken(null);
     setUser(null);
-  }
+  }, []);
 
   const value = {
+    customer: user,
     user,
     token,
+    role: user?.role || null,
     loading,
     isAuthenticated: Boolean(token && user),
     login,

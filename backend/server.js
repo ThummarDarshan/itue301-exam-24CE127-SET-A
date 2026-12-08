@@ -15,9 +15,9 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Core middleware
+app.use(requestLogger);
 app.use(cors({ exposedHeaders: ['X-Cache'] }));
 app.use(express.json());
-app.use(requestLogger);
 
 // Health check
 app.get('/api/v1/health', (_req, res) => {

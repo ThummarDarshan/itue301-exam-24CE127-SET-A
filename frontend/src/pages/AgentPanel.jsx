@@ -169,7 +169,7 @@ function AgentPanel() {
                       <td>{parcel.destinationCity}</td>
                       <td>
                         {parcel.serviceType}
-                        {parcel.serviceType === 'Express' && (
+                        {parcel.serviceType === 'express' && (
                           <span className="express-tag inline-tag">EXPRESS</span>
                         )}
                       </td>

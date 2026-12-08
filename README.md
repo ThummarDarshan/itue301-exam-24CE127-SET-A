@@ -1,155 +1,123 @@
-# SwiftParcel — Courier Booking & Tracking System
+# SwiftParcel — Courier Booking & Tracking
 
-Full-stack courier booking, live charge estimation, parcel tracking, and agent operations portal built with **React (Vite)**, **Node.js**, **Express.js**, and **MongoDB** for the **ITUE301 Advanced Web Development Frameworks** practical examination.
-
----
+ITUE301 Set A practical project built with React (Vite), Express, MongoDB, and Mongoose.
 
 ## Features
 
-- **Authentication & Authorization:** Customer registration/login, bcrypt password hashing, JWT authentication, role-based access (`customer` / `agent`), and React Context (`AuthContext`).
-- **Book Parcel:** Operational hub selection, live charge estimation during render (`Standard` and `Express`), server-side charge calculation, and unique tracking ID generation.
-- **My Parcels:** Reusable `ParcelCard` component, colored status badges, `EXPRESS` badge, status filter dropdown, and instant local UI update after booking cancellation.
-- **Agent Panel:** Lazy-loaded with `React.lazy()` and `Suspense`, allows agents to advance parcel status (`booked -> in-transit -> out-for-delivery -> delivered`) and toggle hub operational status.
-- **Performance & Async Processing:**
-  - `node-cache` on `GET /api/v1/hubs` (60s TTL, `X-Cache: HIT/MISS`, cache invalidation on hub updates).
-  - Custom Node.js `EventEmitter` handling `parcel-booked` notifications asynchronously without blocking the HTTP response.
+- Customer registration and login with bcrypt password hashing and one-hour JWTs.
+- Parcel booking with live and server-calculated charges, tracking IDs, and customer parcel history.
+- Protected customer routes and a role-restricted, lazy-loaded Agent Panel.
+- Sequential parcel status updates, owner-only cancellation, and hub status management.
+- A 60-second `node-cache` hub cache with `X-Cache` headers and cache invalidation.
+- A shared Node.js `EventEmitter` that starts a simulated notification after parcel booking without delaying the response.
 
----
-
-## Technology Stack
-
-- **Frontend:** React.js, Vite, React Router DOM, Context API, Fetch API, CSS3
-- **Backend:** Node.js, Express.js, Mongoose, MongoDB
-- **Libraries:** `jsonwebtoken`, `bcrypt`, `node-cache`, `dotenv`, `cors`, `mongoose`
-
----
-
-## Project Structure
+## Project layout
 
 ```text
-swiftparcel/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── context/
-│   │   ├── services/
-│   │   ├── styles/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   └── .env.example
-├── backend/
-│   ├── config/
-│   ├── models/
-│   ├── controllers/
-│   ├── routes/
-│   ├── middleware/
-│   ├── events/
-│   ├── listeners/
-│   ├── utils/
-│   ├── seed/
-│   ├── server.js
-│   ├── package.json
-│   └── .env.example
-├── .gitignore
-└── README.md
+frontend/  React app, pages, components, and Vite config
+backend/   Express server, routes, controllers, models, middleware, events, seed scripts
+.env.example
+README.md
 ```
 
----
+## Setup and run
 
-## Installation & Setup
+1. Start MongoDB locally or create an Atlas database.
+2. Copy `.env.example` to `backend/.env`, then set `MONGO_URI` and a private `JWT_SECRET`. Do not commit `.env`.
+3. Seed four example hubs (including a non-operational hub):
 
-### 1. MongoDB Configuration
-- Ensure MongoDB is running locally (e.g., `mongodb://127.0.0.1:27017/swiftparcel`) or configure a MongoDB Atlas connection string.
-- Copy `backend/.env.example` to `backend/.env` and set:
-  ```env
-  PORT=5000
-  MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel
-  JWT_SECRET=your_secret_key
-  ```
+   ```bash
+   cd backend
+   npm install
+   npm run seed
+   ```
 
-### 2. Backend Run Instructions
-```bash
-cd backend
-npm install
-npm run seed
-node seed/seedAgent.js
-npm run dev
-```
+4. Start the API in a second terminal:
 
-### Test Login Credentials
+   ```bash
+   cd backend
+   npm start
+   ```
 
-Run `node seed/seedAgent.js` inside `backend/` to seed all three role accounts:
+5. Copy `.env.example` to `frontend/.env` (or create it with `VITE_API_URL=http://localhost:5000`), then start the frontend:
 
-| Role | Email (ID) | Password | Access |
-| :--- | :--- | :--- | :--- |
-| **Customer** | `customer@swiftparcel.com` | `Customer@123` | Book parcels, view/filter/cancel own parcels (or register a new customer) |
-| **Delivery Agent** | `agent@swiftparcel.com` | `Agent@123` | View parcels, update parcel status, manage hubs (`/agent`) |
-| **Admin** | `admin@swiftparcel.com` | `Admin@123` | Full hub & parcel operations (`/admin` and `/agent`) |
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-### 3. Frontend Run Instructions
-Copy `frontend/.env.example` to `frontend/.env`, then:
-```bash
-cd frontend
-npm install
-npm run dev
-```
+The agent seeding script is optional: run `node seed/seedAgent.js` from `backend/` after setting up the environment. It creates demo accounts; change or remove those credentials before using a shared deployment.
 
----
+## Frontend routes
 
-## API Documentation
+| Path | Page | Access |
+| --- | --- | --- |
+| `/` | Login / registration | Public |
+| `/book` | BookParcelPage | Authenticated |
+| `/my-parcels` | MyParcelsPage | Authenticated |
+| `/agent` | AgentPanel (lazy-loaded) | Agent |
+
+## API endpoints
 
 Base URL: `http://localhost:5000`
 
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Public | Register a new customer |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate user and return JWT |
-| `GET` | `/api/v1/hubs` | Public / Auth | Fetch hubs (cached with `node-cache`, returns `X-Cache` header) |
-| `PATCH` | `/api/v1/hubs/:id` | Agent | Toggle hub operational status and invalidate cache |
-| `POST` | `/api/v1/parcels` | Customer | Book a new parcel, calculate charge server-side, emit `parcel-booked` |
-| `GET` | `/api/v1/parcels/my` | Customer | Get logged-in customer's parcels (supports status filter) |
-| `PATCH` | `/api/v1/parcels/:id/cancel` | Customer (Owner) | Cancel a parcel if status is `booked` |
-| `PATCH` | `/api/v1/parcels/:id/status` | Agent | Advance parcel status sequentially |
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/v1/auth/register` | Public | Register a customer; submitted roles are ignored |
+| POST | `/api/v1/auth/login` | Public | Verify password and issue a one-hour JWT |
+| GET | `/api/v1/hubs` | Public | List hubs; cached for 60 seconds |
+| PATCH | `/api/v1/hubs/:id` | Agent | Change hub operational status and invalidate cache |
+| POST | `/api/v1/parcels` | Customer | Book a parcel and emit `parcel-booked` |
+| GET | `/api/v1/parcels/my` | Customer | List the logged-in customer's parcels |
+| PATCH | `/api/v1/parcels/:id/cancel` | Parcel owner | Cancel a parcel only while booked |
+| PATCH | `/api/v1/parcels/:id/status` | Agent | Advance a parcel by one status |
 
----
+The parcel charge is `round((₹50 + ₹20 × weightKg) × expressMultiplier)`, where the multiplier is `1.5` for express and `1` for standard. Parcel weights must be from 0.1 kg through 30 kg.
 
-## Richardson Maturity Model Explanation
+## Richardson Maturity Model
 
-- **Level 0 (The Swamp of POX):** Single URI and single HTTP method (usually `POST`) used for all operations.
-- **Level 1 (Resources):** Distinct URIs for separate resources (`/api/v1/hubs`, `/api/v1/parcels`), rather than one endpoint.
-- **Level 2 (HTTP Verbs & Status Codes):** Proper HTTP methods (`GET`, `POST`, `PATCH`) paired with semantic HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `500`). **SwiftParcel implements Level 2 REST.**
-- **Level 3 (HATEOAS):** Responses include hypermedia links guiding clients on the next valid state transitions.
+The API reaches **Level 2**: it exposes resource URLs, uses HTTP verbs for operations, and returns semantic status codes. It does not implement Level 3 HATEOAS links.
 
----
+## Performance evidence
 
-## Performance Measurements
+### AgentPanel bundle comparison
 
-### Bundle Size Measurement Table
+Built with Vite 5.4.21. The comparison build used a static AgentPanel import; the submitted build uses `React.lazy()` and `Suspense`.
 
-Measured using `npm run build` (`vite v5.4.21`):
+| Build | Main JavaScript (kB) | AgentPanel separate chunk (kB) |
+| --- | ---: | ---: |
+| Before lazy loading (comparison build) | 184.26 | — |
+| After lazy loading (submitted build) | 181.71 | 3.76 |
 
-| Chunk / Asset | Uncompressed Size | Gzipped Size | Notes |
-| :--- | :--- | :--- | :--- |
-| Main Bundle (`index--bxNJQDM.js`) | `180.88 kB` | `58.45 kB` | React, Router, AuthContext, Customer pages |
-| Lazy AgentPanel Chunk (`AgentPanel-BWLw0N2i.js`) | `3.67 kB` | `1.33 kB` | Code-split via `React.lazy()` & `Suspense` |
-| CSS Bundle (`index-Yq59Xegj.css`) | `7.00 kB` | `2.03 kB` | Global light-theme styles |
+### Hub cache response times
 
-### Cache Response-Time Measurement Table (`GET /api/v1/hubs`)
+Record six `GET /api/v1/hubs` timings in Postman with the `X-Cache` header. The first MISS and HIT values below are the single samples documented in the original project README; the remaining entries need new runtime measurements before final submission.
 
-Measured against local Express + MongoDB (`127.0.0.1:27017`):
+| Request | X-Cache | Response time (ms) |
+| --- | --- | ---: |
+| MISS 1 | MISS | 9.43 (previously recorded) |
+| MISS 2 | MISS | Pending runtime capture |
+| MISS 3 | MISS | Pending runtime capture |
+| **MISS average** |  | **Pending** |
+| HIT 1 | HIT | 1.48 (previously recorded) |
+| HIT 2 | HIT | Pending runtime capture |
+| HIT 3 | HIT | Pending runtime capture |
+| **HIT average** |  | **Pending** |
 
-| Request Type | `X-Cache` Header | Response Time (ms) | Notes |
-| :--- | :--- | :--- | :--- |
-| First Request (Cold) | `MISS` | `9.43 ms` | Fetched from MongoDB and stored in `node-cache` (60s TTL) |
-| Subsequent Request (Warm) | `HIT` | `1.48 ms` | Served directly from `node-cache` (~6.4× faster) |
-| After Hub Update (`PATCH /api/v1/hubs/:id`) | `MISS` | `2.35 ms` | Cache invalidated via `hubCache.del('hubs:all')` |
+The cache should reduce repeat-read latency because HIT responses are served from process memory instead of querying MongoDB; report the measured difference after collecting all six timings.
 
-### Scaling Analysis
+### Scaling analysis
 
-1. **Database Indexing:** The compound index `{ customerId: 1, createdAt: -1 }` on `Parcel` allows MongoDB to serve `GET /api/v1/parcels/my` with an indexed range scan sorted newest-first without in-memory sorting as parcel volume grows.
-2. **Caching Strategy:** `node-cache` reduced `GET /api/v1/hubs` latency from `9.43 ms` (`MISS`) to `1.48 ms` (`HIT`). For multi-instance horizontal scaling behind a load balancer, replace `node-cache` with a shared **Redis** cache so invalidation (`PATCH /api/v1/hubs/:id`) stays consistent across all server instances.
-3. **Asynchronous Event Processing:** Emitting `parcel-booked` via `ParcelEventEmitter` keeps `POST /api/v1/parcels` fast (`9.87 ms`) while the 2-second notification runs in the background. At production scale, this can be upgraded to a persistent message queue (e.g., **BullMQ / Redis** or **RabbitMQ**) for retries and durability across restarts.
-4. **Frontend Code Splitting:** Lazy-loading `AgentPanel` (`3.67 kB`) ensures regular customers never download agent-only UI code on initial page load.
+With three backend instances, each `node-cache` holds a separate copy, so hub changes can leave stale results on other instances; use shared Redis with shared invalidation. Each in-process EventEmitter only reaches listeners in its own instance, and events can be lost on restart; publish notifications through a shared durable queue such as RabbitMQ or Redis Streams. Keeping the API stateless lets any instance serve the next request, while shared infrastructure holds cross-instance cache and work state.
+
+## Final evidence to capture for the exam report
+
+The source and README are prepared, but these runtime artifacts still need to be captured and placed in the Set A PDF:
+
+- MyParcels page showing ParcelCards, status badges, and the filter.
+- Postman booking response (201) and a 400 or 409 error response.
+- Build output with the separate AgentPanel chunk and DevTools Network under Slow 3G showing it loads on `/agent`.
+- Postman `X-Cache: MISS` and `X-Cache: HIT` headers, with the six timings above.
+- Console output showing the POST request log before `[NOTIFY] done`.
+- MongoDB Compass or Atlas showing a saved Parcel document.

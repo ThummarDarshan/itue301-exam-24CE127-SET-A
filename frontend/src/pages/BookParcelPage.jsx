@@ -8,7 +8,7 @@ function BookParcelPage() {
   const [originHubId, setOriginHubId] = useState('');
   const [destinationCity, setDestinationCity] = useState('');
   const [weightKg, setWeightKg] = useState('1');
-  const [serviceType, setServiceType] = useState('Standard');
+  const [serviceType, setServiceType] = useState('standard');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +48,7 @@ function BookParcelPage() {
   const baseCharge = numericWeight >= 0.1 ? 50 + 20 * numericWeight : 0;
   const estimatedCharge =
     baseCharge > 0
-      ? Math.round(serviceType === 'Express' ? baseCharge * 1.5 : baseCharge)
+    ? Math.round(serviceType === 'express' ? baseCharge * 1.5 : baseCharge)
       : 0;
 
   async function handleSubmit(event) {
@@ -66,8 +66,8 @@ function BookParcelPage() {
       return;
     }
 
-    if (Number.isNaN(numericWeight) || numericWeight < 0.1) {
-      setError('Weight must be at least 0.1 kg.');
+    if (Number.isNaN(numericWeight) || numericWeight < 0.1 || numericWeight > 30) {
+      setError('Weight must be between 0.1 and 30 kg.');
       return;
     }
 
@@ -83,7 +83,7 @@ function BookParcelPage() {
       setBookedParcel(data.parcel);
       setDestinationCity('');
       setWeightKg('1');
-      setServiceType('Standard');
+      setServiceType('standard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -109,7 +109,7 @@ function BookParcelPage() {
               <strong>Parcel Booked!</strong> Your Tracking ID is{' '}
               <span className="tracking-highlight">{bookedParcel.trackingId}</span> (Total: ₹
               {bookedParcel.charge}).{' '}
-              <Link to="/parcels" style={{ fontWeight: 600, color: 'inherit' }}>
+              <Link to="/my-parcels" style={{ fontWeight: 600, color: 'inherit' }}>
                 View in My Parcels →
               </Link>
             </div>
@@ -165,6 +165,7 @@ function BookParcelPage() {
                   type="number"
                   step="0.1"
                   min="0.1"
+                  max="30"
                   value={weightKg}
                   onChange={(e) => setWeightKg(e.target.value)}
                   required
@@ -178,8 +179,8 @@ function BookParcelPage() {
                   value={serviceType}
                   onChange={(e) => setServiceType(e.target.value)}
                 >
-                  <option value="Standard">Standard</option>
-                  <option value="Express">Express (1.5x)</option>
+                  <option value="standard">Standard</option>
+                  <option value="express">Express (1.5x)</option>
                 </select>
               </div>
             </div>
@@ -208,7 +209,7 @@ function BookParcelPage() {
           <ul className="estimate-breakdown">
             <li>
               <span>Service</span>
-              <strong>{serviceType}</strong>
+            <strong>{serviceType === 'express' ? 'Express' : 'Standard'}</strong>
             </li>
             <li>
               <span>Weight</span>

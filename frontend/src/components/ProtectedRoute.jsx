@@ -9,16 +9,11 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    return (
-      <section className="card error-card">
-        <h2>Access Denied</h2>
-        <p>You do not have permission to view this page.</p>
-      </section>
-    );
+    return <Navigate to="/my-parcels" replace />;
   }
 
   return children;

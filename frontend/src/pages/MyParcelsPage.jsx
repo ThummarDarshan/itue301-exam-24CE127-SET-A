@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import ParcelCard from '../components/ParcelCard';
 import { parcelAPI } from '../services/api';
 
 function MyParcelsPage() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [parcels, setParcels] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -21,7 +25,12 @@ function MyParcelsPage() {
           setParcels(data.parcels || []);
         }
       } catch (err) {
-        if (active) setError(err.message);
+        if (active && err.status === 401) {
+          logout();
+          navigate('/', { replace: true });
+        } else if (active) {
+          setError('Unable to load your parcels. Please try again.');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -31,19 +40,26 @@ function MyParcelsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [logout, navigate]);
 
-  async function handleCancelParcel(parcelId) {
+  async function handleCancelParcel(trackingId) {
+    const selected = parcels.find((parcel) => parcel.trackingId === trackingId);
+    if (!selected) return;
     try {
-      setCancellingId(parcelId);
+      setCancellingId(selected._id);
       setError('');
-      const data = await parcelAPI.cancel(parcelId);
+      const data = await parcelAPI.cancel(selected._id);
 
       // Update local state directly without refetching
       setParcels((prev) =>
-        prev.map((parcel) => (parcel._id === parcelId ? data.parcel : parcel))
+        prev.map((parcel) => (parcel._id === selected._id ? data.parcel : parcel))
       );
     } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
       setError(err.message);
     } finally {
       setCancellingId(null);
@@ -93,7 +109,14 @@ function MyParcelsPage() {
           {filteredParcels.map((parcel) => (
             <ParcelCard
               key={parcel._id}
-              parcel={parcel}
+              trackingId={parcel.trackingId}
+              destinationCity={parcel.destinationCity}
+              weightKg={parcel.weightKg}
+              serviceType={parcel.serviceType}
+              status={parcel.status}
+              charge={parcel.charge}
+              originHub={parcel.originHubId}
+              parcelId={parcel._id}
               onCancel={handleCancelParcel}
               cancellingId={cancellingId}
             />

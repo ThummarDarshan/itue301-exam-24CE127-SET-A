@@ -1,22 +1,40 @@
-function ParcelCard({ parcel, onCancel, cancellingId }) {
-  const hubLabel = parcel.originHubId
-    ? `${parcel.originHubId.name} (${parcel.originHubId.city})`
-    : 'N/A';
+const STATUS_COLORS = {
+  booked: '#2563eb',
+  'in-transit': '#f97316',
+  'out-for-delivery': '#9333ea',
+  delivered: '#16a34a',
+  cancelled: '#6b7280',
+};
 
-  const statusClass = `status-badge status-${parcel.status}`;
+function ParcelCard({
+  trackingId,
+  destinationCity,
+  weightKg,
+  serviceType,
+  status,
+  charge,
+  onCancel,
+  originHub,
+  parcelId,
+  cancellingId,
+}) {
+  const hubLabel = originHub ? `${originHub.name} (${originHub.city})` : 'N/A';
 
   return (
     <article className="parcel-card">
       <div className="parcel-card-header">
         <div>
           <span className="parcel-label">Tracking ID</span>
-          <h3 className="tracking-id">{parcel.trackingId}</h3>
+          <h3 className="tracking-id">{trackingId}</h3>
         </div>
         <div className="badge-group">
-          {parcel.serviceType === 'Express' && (
-            <span className="express-tag">EXPRESS</span>
-          )}
-          <span className={statusClass}>{parcel.status}</span>
+          {serviceType === 'express' && <span className="express-tag">EXPRESS</span>}
+          <span
+            className="status-badge"
+            style={{ backgroundColor: STATUS_COLORS[status] || STATUS_COLORS.cancelled, color: '#fff' }}
+          >
+            {status}
+          </span>
         </div>
       </div>
 
@@ -27,31 +45,31 @@ function ParcelCard({ parcel, onCancel, cancellingId }) {
         </div>
         <div>
           <span className="parcel-label">Destination City</span>
-          <p className="parcel-value">{parcel.destinationCity}</p>
+          <p className="parcel-value">{destinationCity}</p>
         </div>
         <div>
           <span className="parcel-label">Weight</span>
-          <p className="parcel-value">{parcel.weightKg} kg</p>
+          <p className="parcel-value">{weightKg} kg</p>
         </div>
         <div>
           <span className="parcel-label">Service Type</span>
-          <p className="parcel-value">{parcel.serviceType}</p>
+          <p className="parcel-value">{serviceType}</p>
         </div>
         <div>
           <span className="parcel-label">Charge</span>
-          <p className="parcel-value parcel-charge">₹{parcel.charge}</p>
+          <p className="parcel-value parcel-charge">₹{charge}</p>
         </div>
       </div>
 
-      {parcel.status === 'booked' && onCancel && (
+      {status === 'booked' && onCancel && (
         <div className="parcel-card-actions">
           <button
             type="button"
             className="btn btn-danger btn-sm"
-            onClick={() => onCancel(parcel._id)}
-            disabled={cancellingId === parcel._id}
+            onClick={() => onCancel(trackingId)}
+            disabled={cancellingId === parcelId}
           >
-            {cancellingId === parcel._id ? 'Cancelling...' : 'Cancel Parcel'}
+            {cancellingId === parcelId ? 'Cancelling...' : 'Cancel'}
           </button>
         </div>
       )}

@@ -7,7 +7,7 @@ function NavBar() {
 
   function handleLogout() {
     logout();
-    navigate('/login');
+    navigate('/');
   }
 
   return (
@@ -24,7 +24,7 @@ function NavBar() {
               <NavLink to="/book" className="nav-link">
                 Book Parcel
               </NavLink>
-              <NavLink to="/parcels" className="nav-link">
+              <NavLink to="/my-parcels" className="nav-link">
                 My Parcels
               </NavLink>
               {user?.role === 'agent' && (
@@ -39,7 +39,7 @@ function NavBar() {
               )}
             </>
           ) : (
-            <NavLink to="/login" className="nav-link">
+            <NavLink to="/" className="nav-link">
               Login / Register
             </NavLink>
           )}

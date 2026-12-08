@@ -22,7 +22,7 @@ async function bookParcel(req, res, next) {
     // Ensure selected origin hub exists and is operational
     const hub = await Hub.findById(originHubId);
     if (!hub) {
-      return res.status(404).json({ message: 'Selected origin hub not found.' });
+      return res.status(400).json({ message: 'Selected origin hub does not exist.' });
     }
 
     if (!hub.isOperational) {
