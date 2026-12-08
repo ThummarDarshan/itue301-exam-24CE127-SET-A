@@ -1,7 +1,7 @@
 {
-  "name": "swiftparcel-backend",
+  "name": "pahonch-backend",
   "version": "1.0.0",
-  "description": "SwiftParcel Courier Booking and Tracking Backend API",
+  "description": "Pahonch Courier Booking and Tracking Backend API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

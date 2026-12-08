@@ -1,6 +1,8 @@
-# SwiftParcel — Courier Booking & Tracking
+# પહોંચ (Pahonch) — Courier Booking & Tracking
 
-ITUE301 Set A practical project built with React (Vite), Express, MongoDB, and Mongoose.
+**Every Parcel. Every Destination.**
+
+ITUE301 Set A courier booking and tracking project built with React (Vite), Express, MongoDB, and Mongoose.
 
 ## Features
 

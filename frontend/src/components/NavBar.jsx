@@ -14,8 +14,11 @@ function NavBar() {
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/" className="brand">
-          <span className="brand-dot" />
-          SwiftParcel
+          <span className="brand-icon" aria-hidden="true">📦</span>
+          <span className="brand-wordmark">
+            <span className="brand-gujarati" lang="gu">પહોંચ</span>
+            <span className="brand-english">Pahonch</span>
+          </span>
         </Link>
 
         <nav className="nav-links">

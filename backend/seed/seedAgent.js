@@ -14,7 +14,7 @@ async function seedAgent() {
     await Customer.findOneAndUpdate(
       { email: agentEmail },
       {
-        name: 'SwiftParcel Delivery Agent',
+        name: 'Pahonch Delivery Agent',
         email: agentEmail,
         password: agentPassword,
         phone: '9876543210',
@@ -29,7 +29,7 @@ async function seedAgent() {
     await Customer.findOneAndUpdate(
       { email: adminEmail },
       {
-        name: 'SwiftParcel Admin',
+        name: 'Pahonch Admin',
         email: adminEmail,
         password: adminPassword,
         phone: '9876543200',
@@ -44,7 +44,7 @@ async function seedAgent() {
     await Customer.findOneAndUpdate(
       { email: customerEmail },
       {
-        name: 'SwiftParcel Customer',
+        name: 'Pahonch Customer',
         email: customerEmail,
         password: customerPassword,
         phone: '9876543222',

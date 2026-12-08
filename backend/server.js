@@ -23,7 +23,7 @@ app.use(express.json());
 app.get('/api/v1/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
-    service: 'SwiftParcel API',
+    service: 'Pahonch API',
   });
 });
 
@@ -40,7 +40,7 @@ async function startServer() {
   try {
     await connectDB();
     app.listen(PORT, () => {
-      console.log(`SwiftParcel backend running on http://localhost:${PORT}`);
+      console.log(`Pahonch backend running on http://localhost:${PORT}`);
     });
   } catch (error) {
     console.error('Server startup failed:', error.message);

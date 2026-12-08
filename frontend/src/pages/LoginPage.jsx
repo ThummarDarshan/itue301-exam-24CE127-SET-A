@@ -120,8 +120,8 @@ function LoginPage() {
         </h1>
         <p className="page-subtitle">
           {mode === 'login'
-            ? 'Sign in to book and track your SwiftParcel shipments.'
-            : 'Register to start booking parcels across SwiftParcel hubs.'}
+            ? 'Sign in to book and track your Pahonch shipments.'
+            : 'Register to start booking parcels with Pahonch.'}
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}

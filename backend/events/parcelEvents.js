@@ -1,7 +1,7 @@
 const EventEmitter = require('events');
 
 /**
- * Custom EventEmitter class for SwiftParcel domain events.
+ * Custom EventEmitter class for Pahonch domain events.
  */
 class ParcelEventEmitter extends EventEmitter {}
 
