@@ -19,7 +19,7 @@ function LoginPage() {
   function getDefaultRoute(role) {
     if (role === 'admin') return '/admin';
     if (role === 'agent') return '/agent';
-    return '/book';
+    return '/my-parcels';
   }
 
   if (isAuthenticated) {

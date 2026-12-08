@@ -12,9 +12,9 @@ const validateParcel = require('../middleware/validateParcel');
 const router = express.Router();
 
 // Customer routes
-router.post('/', authGuard, validateParcel, bookParcel);
-router.get('/my', authGuard, getMyParcels);
-router.patch('/:id/cancel', authGuard, cancelParcel);
+router.post('/', authGuard, authorize('customer', 'admin'), validateParcel, bookParcel);
+router.get('/my', authGuard, authorize('customer', 'admin'), getMyParcels);
+router.patch('/:id/cancel', authGuard, authorize('customer', 'admin'), cancelParcel);
 
 // Agent & Admin routes
 router.get('/', authGuard, authorize('agent', 'admin'), getAllParcels);

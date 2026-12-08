@@ -19,7 +19,14 @@ async function authGuard(req, res, next) {
       return res.status(401).json({ message: 'User associated with this token no longer exists.' });
     }
 
-    req.user = user;
+    req.user = {
+      id: user._id.toString(),
+      _id: user._id,
+      name: user.name,
+      role: user.role,
+      email: user.email,
+      phone: user.phone,
+    };
     next();
   } catch (error) {
     return res.status(401).json({ message: 'Invalid or expired authentication token.' });

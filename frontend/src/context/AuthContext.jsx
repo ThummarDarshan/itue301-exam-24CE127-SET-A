@@ -9,20 +9,40 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('swiftparcel_token');
-    const savedUser = localStorage.getItem('swiftparcel_user');
+    let active = true;
 
-    if (savedToken && savedUser) {
-      try {
-        setToken(savedToken);
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem('swiftparcel_token');
-        localStorage.removeItem('swiftparcel_user');
-      }
+    function handleUnauthorized() {
+      setToken(null);
+      setUser(null);
     }
 
-    setLoading(false);
+    window.addEventListener('swiftparcel:unauthorized', handleUnauthorized);
+    const savedToken = localStorage.getItem('swiftparcel_token');
+
+    async function restoreSession() {
+      if (savedToken) {
+        setToken(savedToken);
+        try {
+          const data = await authAPI.getCurrentUser();
+          if (active) setUser(data.user);
+        } catch {
+          localStorage.removeItem('swiftparcel_token');
+          localStorage.removeItem('swiftparcel_user');
+          if (active) {
+            setToken(null);
+            setUser(null);
+          }
+        }
+      }
+
+      if (active) setLoading(false);
+    }
+
+    restoreSession();
+    return () => {
+      active = false;
+      window.removeEventListener('swiftparcel:unauthorized', handleUnauthorized);
+    };
   }, []);
 
   function saveSession(newToken, newUser) {

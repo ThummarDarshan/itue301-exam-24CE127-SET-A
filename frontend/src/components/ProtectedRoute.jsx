@@ -13,7 +13,12 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    return <Navigate to="/my-parcels" replace />;
+    const dashboard = user?.role === 'admin'
+      ? '/admin'
+      : user?.role === 'agent'
+      ? '/agent'
+      : '/my-parcels';
+    return <Navigate to={dashboard} replace />;
   }
 
   return children;

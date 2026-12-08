@@ -10,6 +10,13 @@ function signToken(user) {
   );
 }
 
+function getCurrentUser(req, res) {
+  const { _id, name, email, phone, role } = req.user;
+  return res.status(200).json({
+    user: { _id, name, email, phone, role },
+  });
+}
+
 /**
  * POST /api/v1/auth/register
  * Register a new customer and return JWT + sanitized user object.
@@ -100,4 +107,4 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { register, login };
+module.exports = { register, login, getCurrentUser };

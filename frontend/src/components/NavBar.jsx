@@ -21,12 +21,16 @@ function NavBar() {
         <nav className="nav-links">
           {isAuthenticated ? (
             <>
-              <NavLink to="/book" className="nav-link">
-                Book Parcel
-              </NavLink>
-              <NavLink to="/my-parcels" className="nav-link">
-                My Parcels
-              </NavLink>
+              {(user?.role === 'customer' || user?.role === 'admin') && (
+                <>
+                  <NavLink to="/book" className="nav-link">
+                    Book Parcel
+                  </NavLink>
+                  <NavLink to="/my-parcels" className="nav-link">
+                    My Parcels
+                  </NavLink>
+                </>
+              )}
               {user?.role === 'agent' && (
                 <NavLink to="/agent" className="nav-link">
                   Agent Panel

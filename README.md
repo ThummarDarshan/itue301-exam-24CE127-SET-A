@@ -6,7 +6,7 @@ ITUE301 Set A practical project built with React (Vite), Express, MongoDB, and M
 
 - Customer registration and login with bcrypt password hashing and one-hour JWTs.
 - Parcel booking with live and server-calculated charges, tracking IDs, and customer parcel history.
-- Protected customer routes and a role-restricted, lazy-loaded Agent Panel.
+- Role-specific navigation and protected customer, agent, and admin dashboards.
 - Sequential parcel status updates, owner-only cancellation, and hub status management.
 - A 60-second `node-cache` hub cache with `X-Cache` headers and cache invalidation.
 - A shared Node.js `EventEmitter` that starts a simulated notification after parcel booking without delaying the response.
@@ -64,9 +64,10 @@ Run the agent seeding script above to create or reset these local demo accounts:
 | Path | Page | Access |
 | --- | --- | --- |
 | `/` | Login / registration | Public |
-| `/book` | BookParcelPage | Authenticated |
-| `/my-parcels` | MyParcelsPage | Authenticated |
+| `/book` | BookParcelPage | Customer, Admin |
+| `/my-parcels` | MyParcelsPage | Customer, Admin |
 | `/agent` | AgentPanel (lazy-loaded) | Agent |
+| `/admin` | Admin operations panel | Admin |
 
 ## API endpoints
 
@@ -76,12 +77,14 @@ Base URL: `http://localhost:5000`
 | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | Public | Register a customer; submitted roles are ignored |
 | POST | `/api/v1/auth/login` | Public | Verify password and issue a one-hour JWT |
+| GET | `/api/v1/auth/me` | Authenticated | Verify the saved token and return the user's current safe profile |
 | GET | `/api/v1/hubs` | Public | List hubs; cached for 60 seconds |
-| PATCH | `/api/v1/hubs/:id` | Agent | Change hub operational status and invalidate cache |
-| POST | `/api/v1/parcels` | Customer | Book a parcel and emit `parcel-booked` |
-| GET | `/api/v1/parcels/my` | Customer | List the logged-in customer's parcels |
-| PATCH | `/api/v1/parcels/:id/cancel` | Parcel owner | Cancel a parcel only while booked |
-| PATCH | `/api/v1/parcels/:id/status` | Agent | Advance a parcel by one status |
+| POST | `/api/v1/hubs` | Admin | Create a hub and invalidate the cached list |
+| PATCH | `/api/v1/hubs/:id` | Admin | Change hub operational status and invalidate cache |
+| POST | `/api/v1/parcels` | Customer, Admin | Book a parcel and emit `parcel-booked` |
+| GET | `/api/v1/parcels/my` | Customer, Admin | List the logged-in user's parcels |
+| PATCH | `/api/v1/parcels/:id/cancel` | Owner (Customer or Admin) | Cancel an owned parcel only while booked |
+| PATCH | `/api/v1/parcels/:id/status` | Agent, Admin | Advance a parcel by one status |
 
 The parcel charge is `round((₹50 + ₹20 × weightKg) × expressMultiplier)`, where the multiplier is `1.5` for express and `1` for standard. Parcel weights must be from 0.1 kg through 30 kg.
 

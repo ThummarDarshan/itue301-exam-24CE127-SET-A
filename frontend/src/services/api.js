@@ -23,6 +23,11 @@ async function apiRequest(endpoint, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      localStorage.removeItem('swiftparcel_token');
+      localStorage.removeItem('swiftparcel_user');
+      window.dispatchEvent(new Event('swiftparcel:unauthorized'));
+    }
     const error = new Error(data.message || `Request failed with status ${response.status}`);
     error.status = response.status;
     throw error;
@@ -42,6 +47,7 @@ export const authAPI = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getCurrentUser: () => apiRequest('/api/v1/auth/me'),
 };
 
 export const hubAPI = {

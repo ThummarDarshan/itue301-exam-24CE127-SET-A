@@ -150,19 +150,21 @@ function AgentPanel() {
       <div className="card panel-block">
         <div className="panel-block-header">
           <h2>Hub Operational Status</h2>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => {
-              setShowAddHub((prev) => !prev);
-              setError('');
-            }}
-          >
-            {showAddHub ? 'Close Form' : '+ Add New Hub'}
-          </button>
+          {user?.role === 'admin' && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => {
+                setShowAddHub((prev) => !prev);
+                setError('');
+              }}
+            >
+              {showAddHub ? 'Close Form' : '+ Add New Hub'}
+            </button>
+          )}
         </div>
 
-        {showAddHub && (
+        {user?.role === 'admin' && showAddHub && (
           <form onSubmit={handleCreateHub} className="inline-form-box">
             <div className="form-row">
               <div className="form-group">
@@ -248,18 +250,20 @@ function AgentPanel() {
                 >
                   {hub.isOperational ? 'Operational' : 'Non-Operational'}
                 </span>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  disabled={busyId === hub._id}
-                  onClick={() => handleToggleHub(hub)}
-                >
-                  {busyId === hub._id
-                    ? 'Updating...'
-                    : hub.isOperational
-                    ? 'Set Non-Operational'
-                    : 'Set Operational'}
-                </button>
+                {user?.role === 'admin' && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    disabled={busyId === hub._id}
+                    onClick={() => handleToggleHub(hub)}
+                  >
+                    {busyId === hub._id
+                      ? 'Updating...'
+                      : hub.isOperational
+                      ? 'Set Non-Operational'
+                      : 'Set Operational'}
+                  </button>
+                )}
               </div>
             </div>
           ))}
