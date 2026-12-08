@@ -2,6 +2,7 @@ const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
 const calculateCharge = require('../utils/calculateCharge');
 const generateTrackingId = require('../utils/generateTrackingId');
+const parcelEvents = require('../events/parcelEvents');
 
 // Allowed sequential status transitions
 const NEXT_STATUS_MAP = {
@@ -46,6 +47,13 @@ async function bookParcel(req, res, next) {
     });
 
     await parcel.populate('originHubId', 'name city pincode isOperational');
+
+    // Emit parcel-booked asynchronously without delaying the HTTP response
+    parcelEvents.emit('parcel-booked', {
+      trackingId: parcel.trackingId,
+      destinationCity: parcel.destinationCity,
+      customerEmail: req.user.email,
+    });
 
     res.status(201).json({
       message: 'Parcel booked successfully.',
