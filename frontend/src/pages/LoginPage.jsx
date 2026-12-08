@@ -51,9 +51,15 @@ function LoginPage() {
   }
 
   function validateForm() {
-    const emailRegex = /^\S+@\S+\.\S+$/;
-    if (!emailRegex.test(formData.email.trim())) {
-      return 'Please enter a valid email address.';
+    const email = formData.email.trim();
+    const emailRegex = mode === 'register'
+      ? /^[^\s@]+@gmail\.com$/i
+      : /^\S+@\S+\.\S+$/;
+
+    if (!emailRegex.test(email)) {
+      return mode === 'register'
+        ? 'Please use a Gmail address ending with @gmail.com.'
+        : 'Please enter a valid email address.';
     }
 
     if (formData.password.length < 6) {
@@ -61,11 +67,15 @@ function LoginPage() {
     }
 
     if (mode === 'register') {
-      if (formData.name.trim().length < 2) {
+      const name = formData.name.trim();
+      if (name.length < 2) {
         return 'Name must be at least 2 characters.';
       }
+      if (!/^[\p{L}\p{M}]+(?: +[\p{L}\p{M}]+)*$/u.test(name)) {
+        return 'Name can contain letters and spaces only.';
+      }
       if (!/^[0-9]{10}$/.test(formData.phone.trim())) {
-        return 'Phone number must be 10 digits.';
+        return 'Phone number must contain exactly 10 digits.';
       }
     }
 
@@ -157,6 +167,7 @@ function LoginPage() {
                 name="name"
                 type="text"
                 placeholder="e.g. Aarav Patel"
+                autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
                 required
@@ -170,7 +181,8 @@ function LoginPage() {
               id="email"
               name="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={mode === 'register' ? 'you@gmail.com' : 'you@example.com'}
+              autoComplete="email"
               value={formData.email}
               onChange={handleChange}
               required
@@ -185,6 +197,10 @@ function LoginPage() {
                 name="phone"
                 type="tel"
                 placeholder="10-digit mobile number"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength={10}
+                autoComplete="tel"
                 value={formData.phone}
                 onChange={handleChange}
                 required

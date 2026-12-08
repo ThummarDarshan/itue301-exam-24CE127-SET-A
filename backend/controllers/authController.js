@@ -25,15 +25,31 @@ async function register(req, res, next) {
   try {
     const { name, email, password, phone } = req.body;
 
-    if (!name || !email || !password || !phone) {
+    if ([name, email, password, phone].some((value) => typeof value !== 'string' || !value.trim())) {
       return res.status(400).json({ message: 'Name, email, password, and phone are required.' });
+    }
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.trim();
+
+    if (normalizedName.length < 2 || !/^[\p{L}\p{M}]+(?: +[\p{L}\p{M}]+)*$/u.test(normalizedName)) {
+      return res.status(400).json({ message: 'Name can contain letters and spaces only and must be at least 2 characters.' });
+    }
+
+    if (!/^[^\s@]+@gmail\.com$/i.test(normalizedEmail)) {
+      return res.status(400).json({ message: 'Please use a Gmail address ending with @gmail.com.' });
+    }
+
+    if (!/^[0-9]{10}$/.test(normalizedPhone)) {
+      return res.status(400).json({ message: 'Phone number must contain exactly 10 digits.' });
     }
 
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
     }
 
-    const existingCustomer = await Customer.findOne({ email: email.toLowerCase().trim() });
+    const existingCustomer = await Customer.findOne({ email: normalizedEmail });
     if (existingCustomer) {
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
@@ -41,10 +57,10 @@ async function register(req, res, next) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const customer = await Customer.create({
-      name: name.trim(),
-      email: email.toLowerCase().trim(),
+      name: normalizedName,
+      email: normalizedEmail,
       password: hashedPassword,
-      phone: phone.trim(),
+      phone: normalizedPhone,
       role: 'customer',
     });
 
