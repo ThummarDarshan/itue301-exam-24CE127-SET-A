@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { hubAPI, parcelAPI } from '../services/api';
 
 function BookParcelPage() {
+  const location = useLocation();
+  const bookingDraft = location.state?.bookingDraft;
   const [hubs, setHubs] = useState([]);
   const [hubsLoading, setHubsLoading] = useState(true);
-  const [originHubId, setOriginHubId] = useState('');
-  const [destinationCity, setDestinationCity] = useState('');
+  const [originHubId, setOriginHubId] = useState(bookingDraft?.originHubId || '');
+  const [destinationCity, setDestinationCity] = useState(bookingDraft?.destinationCity || '');
   const [weightKg, setWeightKg] = useState('1');
   const [serviceType, setServiceType] = useState('standard');
 
@@ -26,10 +28,11 @@ function BookParcelPage() {
         const fetchedHubs = data.hubs || [];
         setHubs(fetchedHubs);
 
-        const firstOperational = fetchedHubs.find((h) => h.isOperational);
-        if (firstOperational) {
-          setOriginHubId(firstOperational._id);
-        }
+        const selectedOperationalHub = fetchedHubs.find(
+          (hub) => hub.isOperational && hub._id === bookingDraft?.originHubId
+        );
+        const firstOperational = fetchedHubs.find((hub) => hub.isOperational);
+        setOriginHubId(selectedOperationalHub?._id || firstOperational?._id || '');
       } catch (err) {
         if (active) setError(err.message);
       } finally {
@@ -41,7 +44,7 @@ function BookParcelPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [bookingDraft?.originHubId]);
 
   // Calculate estimated charge directly during render (no separate state variable)
   const numericWeight = Number(weightKg);

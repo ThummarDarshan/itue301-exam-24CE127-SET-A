@@ -46,7 +46,7 @@ function NavBar() {
               )}
             </>
           ) : (
-            <NavLink to="/" className="nav-link">
+            <NavLink to="/login" className="nav-link">
               Login / Register
             </NavLink>
           )}

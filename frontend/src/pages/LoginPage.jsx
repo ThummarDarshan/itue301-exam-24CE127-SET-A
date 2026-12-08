@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function LoginPage() {
   const { isAuthenticated, user, login, register } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState('login');
@@ -22,8 +23,26 @@ function LoginPage() {
     return '/my-parcels';
   }
 
+  function getPostAuthRoute(role) {
+    const requestedRoute = location.state?.from?.pathname
+      || new URLSearchParams(location.search).get('redirect');
+    const isInternalRoute = requestedRoute?.startsWith('/') && !requestedRoute.startsWith('//');
+    return isInternalRoute && requestedRoute !== '/'
+      ? requestedRoute
+      : getDefaultRoute(role);
+  }
+
+  const postAuthState = location.state?.from?.state
+    || (location.state?.bookingDraft ? location.state : undefined);
+
   if (isAuthenticated) {
-    return <Navigate to={getDefaultRoute(user?.role)} replace />;
+    return (
+      <Navigate
+        to={getPostAuthRoute(user?.role)}
+        replace
+        state={postAuthState}
+      />
+    );
   }
 
   function handleChange(event) {
@@ -81,7 +100,10 @@ function LoginPage() {
         });
       }
 
-      navigate(getDefaultRoute(loggedInUser.role));
+      navigate(getPostAuthRoute(loggedInUser.role), {
+        replace: true,
+        state: postAuthState,
+      });
     } catch (err) {
       setError(err.message);
     } finally {
