@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { hubAPI, parcelAPI } from '../services/api';
 
 const NEXT_STATUS = {
@@ -8,6 +9,7 @@ const NEXT_STATUS = {
 };
 
 function AgentPanel() {
+  const { user } = useAuth();
   const [parcels, setParcels] = useState([]);
   const [hubs, setHubs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -89,7 +91,9 @@ function AgentPanel() {
   return (
     <section className="page-section">
       <div className="page-header">
-        <h1 className="page-title">Agent Operations Panel</h1>
+        <h1 className="page-title">
+          {user?.role === 'admin' ? 'Admin Operations Panel' : 'Agent Operations Panel'}
+        </h1>
         <p className="page-subtitle">
           Advance parcel delivery statuses and manage hub operational availability.
         </p>

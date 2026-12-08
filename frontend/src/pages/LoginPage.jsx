@@ -16,8 +16,14 @@ function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  function getDefaultRoute(role) {
+    if (role === 'admin') return '/admin';
+    if (role === 'agent') return '/agent';
+    return '/book';
+  }
+
   if (isAuthenticated) {
-    return <Navigate to={user?.role === 'agent' ? '/agent' : '/book'} replace />;
+    return <Navigate to={getDefaultRoute(user?.role)} replace />;
   }
 
   function handleChange(event) {
@@ -75,7 +81,7 @@ function LoginPage() {
         });
       }
 
-      navigate(loggedInUser.role === 'agent' ? '/agent' : '/book');
+      navigate(getDefaultRoute(loggedInUser.role));
     } catch (err) {
       setError(err.message);
     } finally {

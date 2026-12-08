@@ -32,6 +32,11 @@ function NavBar() {
                   Agent Panel
                 </NavLink>
               )}
+              {user?.role === 'admin' && (
+                <NavLink to="/admin" className="nav-link">
+                  Admin Panel
+                </NavLink>
+              )}
             </>
           ) : (
             <NavLink to="/login" className="nav-link">

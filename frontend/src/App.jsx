@@ -37,9 +37,21 @@ function App() {
               <Route
                 path="/agent"
                 element={
-                  <ProtectedRoute allowedRoles={['agent']}>
+                  <ProtectedRoute allowedRoles={['agent', 'admin']}>
                     <Suspense
                       fallback={<div className="card page-loading">Loading Agent Panel...</div>}
+                    >
+                      <AgentPanel />
+                    </Suspense>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={['admin']}>
+                    <Suspense
+                      fallback={<div className="card page-loading">Loading Admin Panel...</div>}
                     >
                       <AgentPanel />
                     </Suspense>
