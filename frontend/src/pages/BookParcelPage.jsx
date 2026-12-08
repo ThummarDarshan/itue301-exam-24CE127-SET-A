@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { hubAPI, parcelAPI } from '../services/api';
 
 function BookParcelPage() {
@@ -107,7 +108,10 @@ function BookParcelPage() {
             <div className="alert alert-success">
               <strong>Parcel Booked!</strong> Your Tracking ID is{' '}
               <span className="tracking-highlight">{bookedParcel.trackingId}</span> (Total: ₹
-              {bookedParcel.charge}).
+              {bookedParcel.charge}).{' '}
+              <Link to="/parcels" style={{ fontWeight: 600, color: 'inherit' }}>
+                View in My Parcels →
+              </Link>
             </div>
           )}
 
