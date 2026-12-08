@@ -79,9 +79,15 @@ node seed/seedAgent.js
 npm run dev
 ```
 
-Default seeded accounts for testing:
-- **Delivery Agent:** `agent@swiftparcel.com` / `Agent@123`
-- **Admin:** `admin@swiftparcel.com` / `Admin@123`
+### Test Login Credentials
+
+Run `node seed/seedAgent.js` inside `backend/` to seed all three role accounts:
+
+| Role | Email (ID) | Password | Access |
+| :--- | :--- | :--- | :--- |
+| **Customer** | `customer@swiftparcel.com` | `Customer@123` | Book parcels, view/filter/cancel own parcels (or register a new customer) |
+| **Delivery Agent** | `agent@swiftparcel.com` | `Agent@123` | View parcels, update parcel status, manage hubs (`/agent`) |
+| **Admin** | `admin@swiftparcel.com` | `Admin@123` | Full hub & parcel operations (`/admin` and `/agent`) |
 
 ### 3. Frontend Run Instructions
 Copy `frontend/.env.example` to `frontend/.env`, then:
