@@ -58,4 +58,35 @@ async function updateHubStatus(req, res, next) {
   }
 }
 
-module.exports = { getHubs, updateHubStatus };
+/**
+ * POST /api/v1/hubs
+ * Create a new hub (Admin / Agent) and invalidate hubs cache.
+ */
+async function createHub(req, res, next) {
+  try {
+    const { name, city, pincode, isOperational } = req.body;
+
+    if (!name || !city || !pincode) {
+      return res.status(400).json({ message: 'Hub name, city, and 6-digit pincode are required.' });
+    }
+
+    const hub = await Hub.create({
+      name: name.trim(),
+      city: city.trim(),
+      pincode: pincode.trim(),
+      isOperational: typeof isOperational === 'boolean' ? isOperational : true,
+    });
+
+    // Invalidate cached hub list so Book Parcel and GET /api/v1/hubs see the new hub
+    hubCache.del(HUBS_CACHE_KEY);
+
+    res.status(201).json({
+      message: `Hub "${hub.name}" created successfully.`,
+      hub,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { getHubs, updateHubStatus, createHub };

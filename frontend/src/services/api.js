@@ -46,6 +46,11 @@ export const authAPI = {
 
 export const hubAPI = {
   getAll: () => apiRequest('/api/v1/hubs'),
+  create: (payload) =>
+    apiRequest('/api/v1/hubs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   toggleStatus: (hubId, isOperational) =>
     apiRequest(`/api/v1/hubs/${hubId}`, {
       method: 'PATCH',
