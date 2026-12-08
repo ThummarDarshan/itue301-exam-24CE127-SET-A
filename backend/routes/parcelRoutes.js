@@ -17,7 +17,7 @@ router.get('/my', authGuard, getMyParcels);
 router.patch('/:id/cancel', authGuard, cancelParcel);
 
 // Agent & Admin routes
-router.get('/', authGuard, authorize('agent'), getAllParcels);
-router.patch('/:id/status', authGuard, authorize('agent'), updateParcelStatus);
+router.get('/', authGuard, authorize('agent', 'admin'), getAllParcels);
+router.patch('/:id/status', authGuard, authorize('agent', 'admin'), updateParcelStatus);
 
 module.exports = router;
