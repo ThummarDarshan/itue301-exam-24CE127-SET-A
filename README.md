@@ -49,6 +49,16 @@ README.md
 
 The agent seeding script is optional: run `node seed/seedAgent.js` from `backend/` after setting up the environment. It creates demo accounts; change or remove those credentials before using a shared deployment.
 
+### Demo login credentials
+
+Run the agent seeding script above to create or reset these local demo accounts:
+
+| Role | Email / ID | Password |
+| --- | --- | --- |
+| Customer | `customer@swiftparcel.com` | `Customer@123` |
+| Delivery Agent | `agent@swiftparcel.com` | `Agent@123` |
+| Admin | `admin@swiftparcel.com` | `Admin@123` |
+
 ## Frontend routes
 
 | Path | Page | Access |
