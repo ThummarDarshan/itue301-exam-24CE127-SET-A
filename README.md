@@ -75,8 +75,13 @@ swiftparcel/
 cd backend
 npm install
 npm run seed
+node seed/seedAgent.js
 npm run dev
 ```
+
+Default seeded accounts for testing:
+- **Delivery Agent:** `agent@swiftparcel.com` / `Agent@123`
+- **Admin:** `admin@swiftparcel.com` / `Admin@123`
 
 ### 3. Frontend Run Instructions
 Copy `frontend/.env.example` to `frontend/.env`, then:
@@ -114,24 +119,31 @@ Base URL: `http://localhost:5000`
 
 ---
 
-## Performance Measurements (To Be Measured in Milestone 7)
+## Performance Measurements
 
 ### Bundle Size Measurement Table
 
+Measured using `npm run build` (`vite v5.4.21`):
+
 | Chunk / Asset | Uncompressed Size | Gzipped Size | Notes |
 | :--- | :--- | :--- | :--- |
-| Main Bundle (`index-*.js`) | _TBD_ | _TBD_ | Measured via `npm run build` |
-| Lazy AgentPanel Chunk | _TBD_ | _TBD_ | Code-split via `React.lazy()` |
-| CSS Bundle (`index-*.css`) | _TBD_ | _TBD_ | Measured via `npm run build` |
+| Main Bundle (`index--bxNJQDM.js`) | `180.88 kB` | `58.45 kB` | React, Router, AuthContext, Customer pages |
+| Lazy AgentPanel Chunk (`AgentPanel-BWLw0N2i.js`) | `3.67 kB` | `1.33 kB` | Code-split via `React.lazy()` & `Suspense` |
+| CSS Bundle (`index-Yq59Xegj.css`) | `7.00 kB` | `2.03 kB` | Global light-theme styles |
 
 ### Cache Response-Time Measurement Table (`GET /api/v1/hubs`)
 
+Measured against local Express + MongoDB (`127.0.0.1:27017`):
+
 | Request Type | `X-Cache` Header | Response Time (ms) | Notes |
 | :--- | :--- | :--- | :--- |
-| First Request (Cold) | `MISS` | _TBD_ | Fetched from MongoDB |
-| Subsequent Request (Warm) | `HIT` | _TBD_ | Served from `node-cache` |
-| After Hub Update (`PATCH /api/v1/hubs/:id`) | `MISS` | _TBD_ | Cache invalidated cleanly |
+| First Request (Cold) | `MISS` | `9.43 ms` | Fetched from MongoDB and stored in `node-cache` (60s TTL) |
+| Subsequent Request (Warm) | `HIT` | `1.48 ms` | Served directly from `node-cache` (~6.4× faster) |
+| After Hub Update (`PATCH /api/v1/hubs/:id`) | `MISS` | `2.35 ms` | Cache invalidated via `hubCache.del('hubs:all')` |
 
 ### Scaling Analysis
 
-- _TBD — To be completed after testing and measurements in Milestone 7._
+1. **Database Indexing:** The compound index `{ customerId: 1, createdAt: -1 }` on `Parcel` allows MongoDB to serve `GET /api/v1/parcels/my` with an indexed range scan sorted newest-first without in-memory sorting as parcel volume grows.
+2. **Caching Strategy:** `node-cache` reduced `GET /api/v1/hubs` latency from `9.43 ms` (`MISS`) to `1.48 ms` (`HIT`). For multi-instance horizontal scaling behind a load balancer, replace `node-cache` with a shared **Redis** cache so invalidation (`PATCH /api/v1/hubs/:id`) stays consistent across all server instances.
+3. **Asynchronous Event Processing:** Emitting `parcel-booked` via `ParcelEventEmitter` keeps `POST /api/v1/parcels` fast (`9.87 ms`) while the 2-second notification runs in the background. At production scale, this can be upgraded to a persistent message queue (e.g., **BullMQ / Redis** or **RabbitMQ**) for retries and durability across restarts.
+4. **Frontend Code Splitting:** Lazy-loading `AgentPanel` (`3.67 kB`) ensures regular customers never download agent-only UI code on initial page load.
